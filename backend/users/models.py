@@ -3,6 +3,7 @@ from django.db import models
 
 
 class User(AbstractUser):
+    email = models.EmailField(max_length=254, unique=True)
     avatar = models.ImageField(
         'Аватар',
         upload_to='user_avatars/',

@@ -30,9 +30,15 @@ class Ingredient(models.Model):
     class Meta:
         verbose_name = 'Ингредиент'
         verbose_name_plural = 'Ингредиенты'
+        constraints = [
+            models.UniqueConstraint(
+                fields=('name', 'measurement_unit'),
+                name='unique_ingredient'
+            )
+        ]
 
     def __str__(self):
-        return self.name[:50]
+        return f'{self.name[:50]}. Ед.измерения – {self.measurement_unit}'
 
 
 class Recipe(models.Model):
@@ -71,7 +77,7 @@ class Recipe(models.Model):
         ordering = ('-pub_date',)
 
     def __str__(self):
-        return self.name[:50]
+        return f'{self.name[:50]}. Автор: {self.author}'
 
 
 class RecipeIngredient(models.Model):
@@ -101,6 +107,9 @@ class RecipeIngredient(models.Model):
                 name='unique_recipe_ingredient'
             )
         ]
+
+    def __str__(self):
+        return self.ingredient.name[:50]
 
 
 class Favorite(models.Model):
@@ -184,4 +193,4 @@ class Subscription(models.Model):
         ]
 
     def __str__(self):
-        return f'Пользователь {self.user}. Подписчики: {self.following}'
+        return f'Пользователь {self.user} подписан на {self.author}'
