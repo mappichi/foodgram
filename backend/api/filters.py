@@ -1,11 +1,8 @@
 from django.contrib.auth import get_user_model
-from django_filters import (
-    BooleanFilter, CharFilter, FilterSet, ModelChoiceFilter,
-    ModelMultipleChoiceFilter
-)
+from django_filters import (BooleanFilter, CharFilter, FilterSet,
+                            ModelChoiceFilter, ModelMultipleChoiceFilter)
 
 from recipes.models import Ingredient, Recipe, Tag
-
 
 User = get_user_model()
 

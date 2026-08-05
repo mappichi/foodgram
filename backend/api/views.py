@@ -12,15 +12,12 @@ from sqids import Sqids
 
 from api.filters import IngredientFilter, RecipeFilter
 from api.permissions import IsAuthorOrReadOnly
-from api.serializers import (
-    AvatarSerializer, IngredientSerializer, RecipeGetSerializer,
-    RecipeShortSerializer, RecipeWriteSerializer, SubscriptionUserSerializer,
-    TagSerializer
-)
-from recipes.models import (
-    Favorite, Ingredient, Recipe, RecipeIngredient, ShoppingCart,
-    Subscription, Tag
-)
+from api.serializers import (AvatarSerializer, IngredientSerializer,
+                             RecipeGetSerializer, RecipeShortSerializer,
+                             RecipeWriteSerializer, SubscriptionUserSerializer,
+                             TagSerializer)
+from recipes.models import (Favorite, Ingredient, Recipe, RecipeIngredient,
+                            ShoppingCart, Subscription, Tag)
 
 User = get_user_model()
 sqids = Sqids(min_length=3)
@@ -113,7 +110,7 @@ class CustomUserViewSet(UserViewSet):
             )
             serializer = SubscriptionUserSerializer(
                 author, context=self.get_serializer_context()
-                )
+            )
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         elif request.method == 'DELETE':
             subscription = get_object_or_404(
@@ -139,7 +136,7 @@ class RecipeViewSet(viewsets.ModelViewSet):
     def get_recipe_response_data(self, recipe):
         return RecipeGetSerializer(
                 recipe, context=self.get_serializer_context()
-        ).data
+            ).data
 
     def add_to_lists(self, recipe, model, error_message):
         if model.objects.filter(
@@ -159,11 +156,11 @@ class RecipeViewSet(viewsets.ModelViewSet):
     def get_ingredients_from_shopping_cart(self):
         return (RecipeIngredient.objects.filter(
             recipe__shopping_carts__user=self.request.user
-            ).values(
+        ).values(
                 'ingredient__name', 'ingredient__measurement_unit'
-            ).annotate(
+        ).annotate(
                 amount=Sum('amount')
-            )
+        )
         )
 
     def create(self, request, *args, **kwargs):

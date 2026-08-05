@@ -5,10 +5,8 @@ from django.core.files.base import ContentFile
 from djoser.serializers import TokenCreateSerializer, UserCreateSerializer
 from rest_framework import serializers
 
-from recipes.models import (
-    Favorite, Ingredient, Recipe, RecipeIngredient,
-    Subscription, ShoppingCart, Tag, User
-)
+from recipes.models import (Favorite, Ingredient, Recipe, RecipeIngredient,
+                            ShoppingCart, Subscription, Tag, User)
 
 
 class IngredientSerializer(serializers.ModelSerializer):
