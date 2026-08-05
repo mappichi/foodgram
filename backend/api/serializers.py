@@ -3,10 +3,9 @@ import base64
 from django.contrib.auth import authenticate
 from django.core.files.base import ContentFile
 from djoser.serializers import TokenCreateSerializer, UserCreateSerializer
-from rest_framework import serializers
-
 from recipes.models import (Favorite, Ingredient, Recipe, RecipeIngredient,
                             ShoppingCart, Subscription, Tag, User)
+from rest_framework import serializers
 
 
 class IngredientSerializer(serializers.ModelSerializer):

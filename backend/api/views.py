@@ -4,6 +4,8 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django_filters.rest_framework import DjangoFilterBackend
 from djoser.views import UserViewSet
+from recipes.models import (Favorite, Ingredient, Recipe, RecipeIngredient,
+                            ShoppingCart, Subscription, Tag)
 from rest_framework import permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
@@ -16,8 +18,6 @@ from api.serializers import (AvatarSerializer, IngredientSerializer,
                              RecipeGetSerializer, RecipeShortSerializer,
                              RecipeWriteSerializer, SubscriptionUserSerializer,
                              TagSerializer)
-from recipes.models import (Favorite, Ingredient, Recipe, RecipeIngredient,
-                            ShoppingCart, Subscription, Tag)
 
 User = get_user_model()
 sqids = Sqids(min_length=3)
@@ -135,8 +135,8 @@ class RecipeViewSet(viewsets.ModelViewSet):
 
     def get_recipe_response_data(self, recipe):
         return RecipeGetSerializer(
-                recipe, context=self.get_serializer_context()
-            ).data
+            recipe, context=self.get_serializer_context()
+        ).data
 
     def add_to_lists(self, recipe, model, error_message):
         if model.objects.filter(
@@ -157,9 +157,9 @@ class RecipeViewSet(viewsets.ModelViewSet):
         return (RecipeIngredient.objects.filter(
             recipe__shopping_carts__user=self.request.user
         ).values(
-                'ingredient__name', 'ingredient__measurement_unit'
+            'ingredient__name', 'ingredient__measurement_unit'
         ).annotate(
-                amount=Sum('amount')
+            amount=Sum('amount')
         )
         )
 
