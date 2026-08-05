@@ -1,6 +1,6 @@
 import json
-from pathlib import Path
 
+from django.conf import settings
 from django.core.management.base import BaseCommand
 
 from recipes.models import Ingredient
@@ -8,8 +8,7 @@ from recipes.models import Ingredient
 
 class Command(BaseCommand):
     def handle(self, *args, **kwargs):
-        foodgram_dir = Path(__file__).resolve().parents[4]
-        json_path = foodgram_dir / 'data' / 'ingredients.json'
+        json_path = settings.BASE_DIR / 'data' / 'ingredients.json'
         with json_path.open(encoding='utf-8') as file:
             ingredients = json.load(file)
         ingredients = [

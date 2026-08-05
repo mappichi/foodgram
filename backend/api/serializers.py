@@ -217,6 +217,7 @@ class RecipeWriteSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError(
                     'Поле tags обязательно для заполнения!'
                 )
+        return attrs
 
     def validate_ingredients(self, value):
         ingredients = [ingredient.get('id') for ingredient in value]
