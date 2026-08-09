@@ -65,7 +65,7 @@ jobs:
       - name: Install dependencies
         run: |
           cd frontend/
-          npm install
+          npm install --legacy-peer-deps
   
   build_frontend_and_push_to_docker_hub:
     runs-on: ubuntu-latest
