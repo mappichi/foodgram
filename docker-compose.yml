@@ -12,7 +12,6 @@ services:
     volumes:
       - pg_data:/var/lib/postgresql/data
   backend:
-    build: ./backend
     image: mappichi/foodgram_backend
     restart: always
     env_file: .env
@@ -22,7 +21,6 @@ services:
       - backend_static:/app/collected_static
       - media:/app/media
   frontend:
-    build: ./frontend
     image: mappichi/foodgram_frontend
     restart: always
     env_file: .env
