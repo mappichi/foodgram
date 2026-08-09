@@ -13,7 +13,7 @@ class IngredientAdmin(admin.ModelAdmin):
 @admin.register(Recipe)
 class RecipeAdmin(admin.ModelAdmin):
     list_display = [
-        'name', 'author'
+        'name', 'author', 'favorites_count'
     ]
     list_select_related = ['author']
     search_fields = ['name', 'author__username']
