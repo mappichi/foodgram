@@ -1,8 +1,11 @@
 from django.contrib.auth import get_user_model
-from django.core.validators import MinValueValidator, validate_slug
+from django.core.validators import MinValueValidator
 from django.db import models
 
 User = get_user_model()
+
+MIN_COOKING_TIME = 1
+MIN_AMOUNT = 1
 
 
 class Tag(models.Model):
@@ -10,13 +13,13 @@ class Tag(models.Model):
     slug = models.SlugField(
         'Идентификатор',
         max_length=32,
-        unique=True,
-        validators=[validate_slug]
+        unique=True
     )
 
     class Meta:
         verbose_name = 'Тэг'
         verbose_name_plural = 'Тэги'
+        ordering = ('name',)
 
     def __str__(self):
         return self.name
@@ -24,11 +27,12 @@ class Tag(models.Model):
 
 class Ingredient(models.Model):
     name = models.CharField('Название', max_length=128)
-    measurement_unit = models.CharField('Единица Измерения', max_length=64)
+    measurement_unit = models.CharField('Единица измерения', max_length=64)
 
     class Meta:
-        verbose_name = 'Ингредиент'
-        verbose_name_plural = 'Ингредиенты'
+        verbose_name = 'Продукт'
+        verbose_name_plural = 'Продукты'
+        ordering = ('name',)
         constraints = [
             models.UniqueConstraint(
                 fields=('name', 'measurement_unit'),
@@ -50,7 +54,7 @@ class Recipe(models.Model):
     pub_date = models.DateTimeField('Дата публикации', auto_now_add=True)
     cooking_time = models.PositiveSmallIntegerField(
         'Время приготовления',
-        validators=[MinValueValidator(1)]
+        validators=[MinValueValidator(MIN_COOKING_TIME)]
     )
     author = models.ForeignKey(
         User,
@@ -94,12 +98,12 @@ class RecipeIngredient(models.Model):
     )
     amount = models.PositiveSmallIntegerField(
         'Количество',
-        validators=[MinValueValidator(1)]
+        validators=[MinValueValidator(MIN_AMOUNT)]
     )
 
     class Meta:
-        verbose_name = 'Ингредиент в рецепте'
-        verbose_name_plural = 'Ингредиенты в рецептах'
+        verbose_name = 'Продукт в рецепте'
+        verbose_name_plural = 'Продукты в рецептах'
         constraints = [
             models.UniqueConstraint(
                 fields=('recipe', 'ingredient'),
@@ -136,7 +140,7 @@ class Favorite(models.Model):
         ]
 
     def __str__(self):
-        return f'Избранное {self.recipe} пользователя {self.user}'
+        return f'{self.user} – {self.recipe}'
 
 
 class ShoppingCart(models.Model):
@@ -164,7 +168,7 @@ class ShoppingCart(models.Model):
         ]
 
     def __str__(self):
-        return f'Покупка {self.recipe} пользователем {self.user}'
+        return f'{self.user} – {self.recipe}'
 
 
 class Subscription(models.Model):
