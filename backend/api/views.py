@@ -262,9 +262,9 @@ class RecipeViewSet(viewsets.ModelViewSet):
         shopping_list = [
             *[
                 (
-                    f'{ingredient['ingredient__name']} – '
-                    f'{ingredient['amount']} '
-                    f'{ingredient['ingredient__measurement_unit']}'
+                    f'{ingredient["ingredient__name"]} – '
+                    f'{ingredient["amount"]} '
+                    f'{ingredient["ingredient__measurement_unit"]}'
                 )
                 for ingredient in ingredients
             ]
