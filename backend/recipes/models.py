@@ -8,6 +8,31 @@ MIN_COOKING_TIME = 1
 MIN_AMOUNT = 1
 
 
+class RecipeLists(models.Model):
+    recipe = models.ForeignKey(
+        'Recipe',
+        on_delete=models.CASCADE,
+        verbose_name='Рецепт'
+    )
+    user = models.ForeignKey(
+        'User',
+        on_delete=models.CASCADE,
+        verbose_name='Пользователь'
+    )
+
+    class Meta:
+        abstract = True
+        constraints = [
+            models.UniqueConstraint(
+                fields=('recipe', 'user'),
+                name='%(app_label)s_%(class)s_unique'
+            )
+        ]
+
+    def __str__(self):
+        return f'{self.user} – {self.recipe}'
+
+
 class User(AbstractUser):
     username = models.CharField(
         'Имя пользователя',
@@ -120,7 +145,7 @@ class RecipeIngredient(models.Model):
         Ingredient,
         on_delete=models.CASCADE,
         related_name='recipes_ingredients',
-        verbose_name='Ингредиент'
+        verbose_name='Продукт'
     )
     amount = models.PositiveSmallIntegerField(
         'Количество',
@@ -141,60 +166,16 @@ class RecipeIngredient(models.Model):
         return self.ingredient.name[:50]
 
 
-class Favorite(models.Model):
-    recipe = models.ForeignKey(
-        Recipe,
-        on_delete=models.CASCADE,
-        verbose_name='Рецепт',
-        related_name='favorites'
-    )
-    user = models.ForeignKey(
-        User,
-        on_delete=models.CASCADE,
-        verbose_name='Пользователь',
-        related_name='favorites'
-    )
-
+class Favorite(RecipeLists):
     class Meta:
         verbose_name = 'Избранное'
         verbose_name_plural = 'Избранные'
-        constraints = [
-            models.UniqueConstraint(
-                fields=('recipe', 'user'),
-                name='unique_favorites'
-            )
-        ]
-
-    def __str__(self):
-        return f'{self.user} – {self.recipe}'
 
 
-class ShoppingCart(models.Model):
-    recipe = models.ForeignKey(
-        Recipe,
-        on_delete=models.CASCADE,
-        verbose_name='Рецепт',
-        related_name='shopping_carts'
-    )
-    user = models.ForeignKey(
-        User,
-        on_delete=models.CASCADE,
-        verbose_name='Пользователь',
-        related_name='shopping_carts'
-    )
-
+class ShoppingCart(RecipeLists):
     class Meta:
         verbose_name = 'Список покупок'
         verbose_name_plural = 'Списки покупок'
-        constraints = [
-            models.UniqueConstraint(
-                fields=('recipe', 'user'),
-                name='unique_shopping_carts'
-            )
-        ]
-
-    def __str__(self):
-        return f'{self.user} – {self.recipe}'
 
 
 class Subscription(models.Model):

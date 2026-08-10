@@ -41,7 +41,7 @@ class TagViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = TagSerializer
 
 
-class CustomUserViewSet(UserViewSet):
+class UserViewSet(UserViewSet):
     def get_permissions(self):
         if self.action == 'me':
             return [permissions.IsAuthenticated()]
