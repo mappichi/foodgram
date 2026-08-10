@@ -35,11 +35,11 @@ class RecipeFilter(FilterSet):
         model = Recipe
         fields = ['tags', 'author', 'is_favorited', 'is_in_shopping_cart']
 
-    def filter_user_recipes(self, queryset, name, value):
+    def filter_user_recipes(self, recipes, name, value):
         if not value or not self.request.user.is_authenticated:
-            return queryset
+            return recipes
         filters = {
             'is_favorited': 'favorites__user',
             'is_in_shopping_cart': 'shopping_carts__user'
         }
-        return queryset.filter(**{filters[name]: self.request.user})
+        return recipes.filter(**{filters[name]: self.request.user})

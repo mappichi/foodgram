@@ -7,13 +7,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 load_dotenv()
 
-SECRET_KEY = os.getenv('SECRET_KEY', ' ')
+SECRET_KEY = os.getenv('SECRET_KEY', '')
 
 DEBUG = True
 
 ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
 
-CSRF_TRUSTED_ORIGINS = os.getenv('CSRF_TRUSTED_ORIGINS', 'https://*.viewdns.net').split(',')
+CSRF_TRUSTED_ORIGINS = os.getenv('CSRF_TRUSTED_ORIGINS').split(',')
 
 CSRF_COOKIE_SECURE = True
 
@@ -31,7 +31,6 @@ INSTALLED_APPS = [
     'djoser',
     'django_filters',
     'recipes',
-    'users',
     'api',
 ]
 
@@ -93,7 +92,7 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-AUTH_USER_MODEL = 'users.User'
+AUTH_USER_MODEL = 'recipes.User'
 
 LANGUAGE_CODE = 'ru-RU'
 
