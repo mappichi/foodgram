@@ -52,7 +52,7 @@ class RecipeAdmin(admin.ModelAdmin):
     list_filter = ['tags', 'author']
 
     def favorites_count(self, recipe):
-        return recipe.favorites.count()
+        return recipe.favorite_set.count()
 
     def ingredients(self, recipe):
         ingredients = recipe.recipes_ingredients.all()

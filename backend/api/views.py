@@ -1,14 +1,17 @@
+from io import BytesIO
+
 from django.contrib.auth import get_user_model
 from django.db.models import Sum
-from django.http import HttpResponse
+from django.http import FileResponse
 from django.shortcuts import get_object_or_404
+from django.urls import reverse
 from django_filters.rest_framework import DjangoFilterBackend
 from djoser.views import UserViewSet
 from rest_framework import permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
-from sqids import Sqids
+import sqids
 
 from api.filters import IngredientFilter, RecipeFilter
 from api.permissions import IsAuthorOrReadOnly
@@ -16,17 +19,11 @@ from api.serializers import (AvatarSerializer, IngredientSerializer,
                              RecipeGetSerializer, RecipeShortSerializer,
                              RecipeWriteSerializer, SubscriptionUserSerializer,
                              TagSerializer)
+from api.utils import create_shopping_cart
 from recipes.models import (Favorite, Ingredient, Recipe, RecipeIngredient,
                             ShoppingCart, Subscription, Tag)
 
 User = get_user_model()
-sqids = Sqids(min_length=3)
-
-SHORT_LINK = '/s/{}/'
-FAVORITE_ALREADY_EXISTS = ('Рецепт уже был добавлен в избранное!')
-FAVORITE_DOESNT_EXISTS = ('Рецепт отсутствует в избранном!')
-SHOPPING_CART_ALREADY_EXISTS = ('Рецепт уже был добавлен в список покупок!')
-SHOPPING_CART_DOESNT_EXISTS = ('Рецепт отсутствует в списке попкупок!')
 
 
 class IngredientViewSet(viewsets.ReadOnlyModelViewSet):
@@ -54,20 +51,19 @@ class UserViewSet(UserViewSet):
         permission_classes=[permissions.IsAuthenticated]
     )
     def avatar(self, request):
-        if request.method == 'PUT':
-            serializer = AvatarSerializer(
-                request.user,
-                data=request.data,
-                context={'request': request}
-            )
-            serializer.is_valid(raise_exception=True)
-            serializer.save()
-            return Response(serializer.data, status=status.HTTP_200_OK)
-        elif request.method == 'DELETE':
+        if request.method == 'DELETE':
             request.user.avatar.delete(save=False)
             request.user.avatar = None
             request.user.save()
             return Response(status=status.HTTP_204_NO_CONTENT)
+        serializer = AvatarSerializer(
+            request.user,
+            data=request.data,
+            context={'request': request}
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
     @action(
         detail=False,
@@ -93,30 +89,25 @@ class UserViewSet(UserViewSet):
         permission_classes=[permissions.IsAuthenticated]
     )
     def subscribe(self, request, id=None):
-        author = get_object_or_404(User, id=id)
-        if request.method == 'POST':
-            if author == request.user:
-                raise ValidationError('Нельзя подписаться на самого себя!')
-            if Subscription.objects.filter(
-                user=request.user,
-                author=author
-            ).exists():
-                raise ValidationError(
-                    'Вы уже подписаны на этого пользователя!'
-                )
-            Subscription.objects.create(
-                user=request.user,
-                author=author
-            )
-            serializer = SubscriptionUserSerializer(
-                author, context=self.get_serializer_context()
-            )
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
-        elif request.method == 'DELETE':
+        if request.method == 'DELETE':
             subscription = get_object_or_404(
-                Subscription, user=request.user, author=author)
+                Subscription, user=request.user, author_id=id)
             subscription.delete()
             return Response(status=status.HTTP_204_NO_CONTENT)
+        author = get_object_or_404(User, id=id)
+        if author == request.user:
+            raise ValidationError('Нельзя подписаться на самого себя!')
+        subscription, created = Subscription.objects.get_or_create(
+            user=request.user, author=author
+        )
+        if not created:
+            raise ValidationError(
+                f'Вы уже подписаны на пользователя {author.username}!'
+            )
+        serializer = SubscriptionUserSerializer(
+            author, context=self.get_serializer_context()
+        )
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
 class RecipeViewSet(viewsets.ModelViewSet):
@@ -138,50 +129,38 @@ class RecipeViewSet(viewsets.ModelViewSet):
             recipe, context=self.get_serializer_context()
         ).data
 
-    def add_to_lists(self, recipe, model, error_message):
-        if model.objects.filter(
-            user=self.request.user, recipe=recipe
-        ).exists():
-            raise ValidationError(error_message)
-        return model.objects.create(user=self.request.user, recipe=recipe)
-
-    def remove_from_lists(self, recipe, model, error_message):
-        model_object = model.objects.filter(
-            user=self.request.user, recipe=recipe
+    def add_to_lists(self, recipe, model, list_name):
+        instance, created = model.objects.get_or_create(
+            user=self.request.user,
+            recipe=recipe
         )
-        if not model_object.exists():
-            raise ValidationError(error_message)
-        return model_object.delete()
+        if not created:
+            raise ValidationError(f'Рецепт уже добавлен в {list_name}!')
+        return Response(
+            RecipeShortSerializer(
+                recipe, context=self.get_serializer_context()
+            ).data,
+            status=status.HTTP_201_CREATED
+        )
+
+    def remove_from_lists(self, model):
+        get_object_or_404(
+            model, user=self.request.user, recipe_id=self.kwargs['pk']
+        ).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     def get_ingredients_from_shopping_cart(self):
         return (RecipeIngredient.objects.filter(
-            recipe__shopping_carts__user=self.request.user
+            recipe__shoppingcart_set__user=self.request.user
         ).values(
             'ingredient__name', 'ingredient__measurement_unit'
         ).annotate(
             amount=Sum('amount')
-        )
-        )
-
-    def create(self, request, *args, **kwargs):
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        recipe = serializer.save(author=request.user)
-        return Response(
-            self.get_recipe_response_data(recipe),
-            status=status.HTTP_201_CREATED
+        ).order_by('ingredient__name')
         )
 
-    def partial_update(self, request, *args, **kwargs):
-        instance = self.get_object()
-        serializer = self.get_serializer(
-            instance,
-            data=request.data,
-            partial=True
-        )
-        serializer.is_valid(raise_exception=True)
-        recipe = serializer.save()
-        return Response(self.get_recipe_response_data(recipe))
+    def perform_create(self, serializer):
+        serializer.save(author=self.request.user)
 
     @action(
         detail=True,
@@ -189,9 +168,10 @@ class RecipeViewSet(viewsets.ModelViewSet):
         url_path='get-link'
     )
     def get_link(self, request, pk=None):
-        recipe = self.get_object()
+        recipe = get_object_or_404(Recipe, id=pk)
+        short_id = sqids.encode([recipe.id])
         short_link = request.build_absolute_uri(
-            SHORT_LINK.format(sqids.encode([recipe.id]))
+            reverse('short-link', args=[short_id])
         )
         return Response({'short-link': short_link})
 
@@ -202,26 +182,16 @@ class RecipeViewSet(viewsets.ModelViewSet):
         permission_classes=[permissions.IsAuthenticated]
     )
     def favorite(self, request, pk=None):
-        recipe = self.get_object()
-        if request.method == 'POST':
-            self.add_to_lists(
-                recipe=recipe,
-                model=Favorite,
-                error_message=FAVORITE_ALREADY_EXISTS
-            )
-            return Response(
-                RecipeShortSerializer(
-                    recipe, context=self.get_serializer_context()
-                ).data,
-                status=status.HTTP_201_CREATED
-            )
-        elif request.method == 'DELETE':
+        if request.method == 'DELETE':
             self.remove_from_lists(
-                recipe=recipe,
-                model=Favorite,
-                error_message=FAVORITE_DOESNT_EXISTS
+                model=Favorite
             )
-            return Response(status=status.HTTP_204_NO_CONTENT)
+        recipe = self.get_object()
+        self.add_to_lists(
+            recipe=recipe,
+            model=Favorite,
+            list_name='избранное'
+        )
 
     @action(
         detail=True,
@@ -230,26 +200,16 @@ class RecipeViewSet(viewsets.ModelViewSet):
         permission_classes=[permissions.IsAuthenticated]
     )
     def shopping_cart(self, request, pk=None):
-        recipe = self.get_object()
-        if request.method == 'POST':
-            self.add_to_lists(
-                recipe=recipe,
-                model=ShoppingCart,
-                error_message=SHOPPING_CART_ALREADY_EXISTS
-            )
-            return Response(
-                RecipeShortSerializer(
-                    recipe, context=self.get_serializer_context()
-                ).data,
-                status=status.HTTP_201_CREATED
-            )
-        elif request.method == 'DELETE':
+        if request.method == 'DELETE':
             self.remove_from_lists(
-                recipe=recipe,
-                model=ShoppingCart,
-                error_message=SHOPPING_CART_DOESNT_EXISTS
+                model=ShoppingCart
             )
-            return Response(status=status.HTTP_204_NO_CONTENT)
+        recipe = self.get_object()
+        self.add_to_lists(
+            recipe=recipe,
+            model=ShoppingCart,
+            list_name='список покупок'
+        )
 
     @action(
         detail=False,
@@ -259,21 +219,10 @@ class RecipeViewSet(viewsets.ModelViewSet):
     )
     def download_shopping_cart(self, request):
         ingredients = self.get_ingredients_from_shopping_cart()
-        shopping_list = [
-            *[
-                (
-                    f'{ingredient["ingredient__name"]} – '
-                    f'{ingredient["amount"]} '
-                    f'{ingredient["ingredient__measurement_unit"]}'
-                )
-                for ingredient in ingredients
-            ]
-        ]
-        shopping_list = '\n'.join(shopping_list)
-        return HttpResponse(
-            shopping_list,
-            content_type='text/plain; charset=utf-8',
-            headers={
-                'Content-Disposition': 'attachment; filename=shopping_cart.txt'
-            }
+        shopping_cart = create_shopping_cart(ingredients)
+        return FileResponse(
+            BytesIO(shopping_cart.encode()),
+            as_attachment=True,
+            filename='shopping_cart.txt',
+            content_type='text/plain'
         )
