@@ -13,12 +13,15 @@ class UserAdmin(UserAdmin):
                     'subscriptions_count']
     search_fields = ['username', 'email']
 
+    @admin.display(description='Количество рецептов')
     def recipes_count(self, user):
         return user.recipes.count()
 
+    @admin.display(description='Количество подписчиков')
     def subscribers_count(self, user):
         return user.subscribers.count()
 
+    @admin.display(description='Количество подписок')
     def subscriptions_count(self, user):
         return user.subscriptions.count()
 
@@ -36,6 +39,7 @@ class IngredientAdmin(admin.ModelAdmin):
     search_fields = ['name', 'measurement_unit']
     list_filter = ['measurement_unit']
 
+    @admin.display(description='Количество рецептов')
     def recipes_count(self, ingredient):
         return ingredient.recipes_ingredients.count()
 
@@ -44,17 +48,18 @@ class IngredientAdmin(admin.ModelAdmin):
 class RecipeAdmin(admin.ModelAdmin):
     list_display = [
         'id', 'name', 'cooking_time', 'author', 'favorites_count',
-        'ingredients', 'tags', 'image'
+        'display_ingredients', 'display_tags', 'image'
     ]
     list_select_related = ['author']
     search_fields = ['name', 'author__username', 'tags__name',
                      'recipes_ingredients__ingredient__name']
     list_filter = ['tags', 'author']
 
+    @admin.display(description='Количество добавлений в избранное')
     def favorites_count(self, recipe):
         return recipe.favorite_set.count()
 
-    def ingredients(self, recipe):
+    def display_ingredients(self, recipe):
         ingredients = recipe.recipes_ingredients.all()
         return mark_safe(
             '<br>'.join(
@@ -64,12 +69,12 @@ class RecipeAdmin(admin.ModelAdmin):
             )
         )
 
-    def tags(self, recipe):
+    def display_tags(self, recipe):
         return ', '.join(tag.name for tag in recipe.tags.all())
 
     def image(self, recipe):
         return mark_safe(
-            f'<img src="{recipe.image.url}" width="150" heigth="150"'
+            f'<img src="{recipe.image.url}" width="150" height="150"'
         )
 
 
