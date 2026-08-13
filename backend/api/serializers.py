@@ -214,6 +214,11 @@ class RecipeWriteSerializer(serializers.ModelSerializer):
         self.create_recipes_ingredients(instance, ingredients)
         return super().update(instance, validated_data)
 
+    def to_representation(self, instance):
+        return RecipeGetSerializer(
+            instance, context=self.context
+        ).data
+
 
 class RecipeShortSerializer(serializers.ModelSerializer):
 
