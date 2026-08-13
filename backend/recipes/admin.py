@@ -59,6 +59,7 @@ class RecipeAdmin(admin.ModelAdmin):
     def favorites_count(self, recipe):
         return recipe.favorite_set.count()
 
+    @admin.display(description='Продукты в рецепте')
     def display_ingredients(self, recipe):
         ingredients = recipe.recipes_ingredients.all()
         return mark_safe(
@@ -69,6 +70,7 @@ class RecipeAdmin(admin.ModelAdmin):
             )
         )
 
+    @admin.display(description='Тэги рецепта')
     def display_tags(self, recipe):
         return ', '.join(tag.name for tag in recipe.tags.all())
 

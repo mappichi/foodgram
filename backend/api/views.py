@@ -131,7 +131,7 @@ class RecipeViewSet(viewsets.ModelViewSet):
         ).data
 
     def add_to_lists(self, recipe, model, list_name):
-        instance, created = model.objects.get_or_create(
+        created = model.objects.get_or_create(
             user=self.request.user,
             recipe=recipe
         )
@@ -184,11 +184,11 @@ class RecipeViewSet(viewsets.ModelViewSet):
     )
     def favorite(self, request, pk=None):
         if request.method == 'DELETE':
-            self.remove_from_lists(
+            return self.remove_from_lists(
                 model=Favorite
             )
         recipe = self.get_object()
-        self.add_to_lists(
+        return self.add_to_lists(
             recipe=recipe,
             model=Favorite,
             list_name='избранное'
@@ -202,11 +202,11 @@ class RecipeViewSet(viewsets.ModelViewSet):
     )
     def shopping_cart(self, request, pk=None):
         if request.method == 'DELETE':
-            self.remove_from_lists(
+            return self.remove_from_lists(
                 model=ShoppingCart
             )
         recipe = self.get_object()
-        self.add_to_lists(
+        return self.add_to_lists(
             recipe=recipe,
             model=ShoppingCart,
             list_name='список покупок'
