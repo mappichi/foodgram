@@ -11,7 +11,7 @@ from rest_framework import permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
-import sqids
+from sqids import Sqids
 
 from api.filters import IngredientFilter, RecipeFilter
 from api.permissions import IsAuthorOrReadOnly
@@ -24,6 +24,7 @@ from recipes.models import (Favorite, Ingredient, Recipe, RecipeIngredient,
                             ShoppingCart, Subscription, Tag)
 
 User = get_user_model()
+sqids = Sqids(min_length=3)
 
 
 class IngredientViewSet(viewsets.ReadOnlyModelViewSet):
