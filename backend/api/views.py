@@ -1,17 +1,14 @@
-from io import BytesIO
-
 from django.contrib.auth import get_user_model
 from django.db.models import Sum
-from django.http import FileResponse
+from django.http import Http404, FileResponse
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django_filters.rest_framework import DjangoFilterBackend
-from djoser.views import UserViewSet
+from djoser.views import UserViewSet as DjoserUserViewSet
 from rest_framework import permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
-from sqids import Sqids
 
 from api.filters import IngredientFilter, RecipeFilter
 from api.permissions import IsAuthorOrReadOnly
@@ -24,7 +21,6 @@ from recipes.models import (Favorite, Ingredient, Recipe, RecipeIngredient,
                             ShoppingCart, Subscription, Tag)
 
 User = get_user_model()
-sqids = Sqids(min_length=3)
 
 
 class IngredientViewSet(viewsets.ReadOnlyModelViewSet):
@@ -39,7 +35,7 @@ class TagViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = TagSerializer
 
 
-class UserViewSet(UserViewSet):
+class UserViewSet(DjoserUserViewSet):
     def get_permissions(self):
         if self.action == 'me':
             return [permissions.IsAuthenticated()]
@@ -74,7 +70,7 @@ class UserViewSet(UserViewSet):
     )
     def subscriptions(self, request):
         users = User.objects.filter(
-            subscribers__user=request.user
+            author_subscriptions__user=request.user
         )
         serializer = SubscriptionUserSerializer(
             users,
@@ -98,7 +94,7 @@ class UserViewSet(UserViewSet):
         author = get_object_or_404(User, id=id)
         if author == request.user:
             raise ValidationError('Нельзя подписаться на самого себя!')
-        subscription, created = Subscription.objects.get_or_create(
+        _, created = Subscription.objects.get_or_create(
             user=request.user, author=author
         )
         if not created:
@@ -130,13 +126,16 @@ class RecipeViewSet(viewsets.ModelViewSet):
             recipe, context=self.get_serializer_context()
         ).data
 
-    def add_to_lists(self, recipe, model, list_name):
-        created = model.objects.get_or_create(
+    def add_to_lists(self, recipe, model):
+        _, created = model.objects.get_or_create(
             user=self.request.user,
             recipe=recipe
         )
         if not created:
-            raise ValidationError(f'Рецепт уже добавлен в {list_name}!')
+            raise ValidationError(
+                f'Рецепт {recipe.name} уже добавлен в '
+                f'{model._meta.verbose_name}!'
+            )
         return Response(
             RecipeShortSerializer(
                 recipe, context=self.get_serializer_context()
@@ -169,10 +168,10 @@ class RecipeViewSet(viewsets.ModelViewSet):
         url_path='get-link'
     )
     def get_link(self, request, pk=None):
-        recipe = get_object_or_404(Recipe, id=pk)
-        short_id = sqids.encode([recipe.id])
+        if not Recipe.objects.filter(id=pk).exists():
+            raise Http404
         short_link = request.build_absolute_uri(
-            reverse('short-link', args=[short_id])
+            reverse('short-link', args=[pk])
         )
         return Response({'short-link': short_link})
 
@@ -190,8 +189,7 @@ class RecipeViewSet(viewsets.ModelViewSet):
         recipe = self.get_object()
         return self.add_to_lists(
             recipe=recipe,
-            model=Favorite,
-            list_name='избранное'
+            model=Favorite
         )
 
     @action(
@@ -208,8 +206,7 @@ class RecipeViewSet(viewsets.ModelViewSet):
         recipe = self.get_object()
         return self.add_to_lists(
             recipe=recipe,
-            model=ShoppingCart,
-            list_name='список покупок'
+            model=ShoppingCart
         )
 
     @action(
@@ -222,7 +219,7 @@ class RecipeViewSet(viewsets.ModelViewSet):
         ingredients = self.get_ingredients_from_shopping_cart()
         shopping_cart = create_shopping_cart(ingredients)
         return FileResponse(
-            BytesIO(shopping_cart.encode()),
+            shopping_cart.encode(),
             as_attachment=True,
             filename='shopping_cart.txt',
             content_type='text/plain'

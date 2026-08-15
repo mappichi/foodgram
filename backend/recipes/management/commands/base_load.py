@@ -7,7 +7,6 @@ from django.core.management.base import BaseCommand
 class BaseLoadCommand(BaseCommand):
     model = None
     file_name = None
-    fields = ()
 
     def handle(self, *args, **kwargs):
         try:
@@ -16,10 +15,7 @@ class BaseLoadCommand(BaseCommand):
                 data = json.load(file)
             objects = [
                 self.model(
-                    **{
-                        field: item[field]
-                        for field in self.fields
-                    }
+                    **item
                 )
                 for item in data
             ]

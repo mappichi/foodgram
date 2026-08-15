@@ -8,34 +8,9 @@ MIN_COOKING_TIME = 1
 MIN_AMOUNT = 1
 
 
-class RecipeLists(models.Model):
-    recipe = models.ForeignKey(
-        'Recipe',
-        on_delete=models.CASCADE,
-        verbose_name='Рецепт'
-    )
-    user = models.ForeignKey(
-        'User',
-        on_delete=models.CASCADE,
-        verbose_name='Пользователь'
-    )
-
-    class Meta:
-        abstract = True
-        constraints = [
-            models.UniqueConstraint(
-                fields=('recipe', 'user'),
-                name='%(app_label)s_%(class)s_unique'
-            )
-        ]
-
-    def __str__(self):
-        return f'{self.user} – {self.recipe}'
-
-
 class User(AbstractUser):
     username = models.CharField(
-        'Имя пользователя',
+        'Никнейм',
         max_length=150,
         unique=True,
         validators=[UnicodeUsernameValidator],
@@ -134,6 +109,31 @@ class Recipe(models.Model):
         return f'{self.name[:50]}. Автор: {self.author}'
 
 
+class UserRecipeRelation(models.Model):
+    recipe = models.ForeignKey(
+        Recipe,
+        on_delete=models.CASCADE,
+        verbose_name='Рецепт'
+    )
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        verbose_name='Пользователь'
+    )
+
+    class Meta:
+        abstract = True
+        constraints = [
+            models.UniqueConstraint(
+                fields=('recipe', 'user'),
+                name='%(app_label)s_%(class)s_unique'
+            )
+        ]
+
+    def __str__(self):
+        return f'{self.user} – {self.recipe}'
+
+
 class RecipeIngredient(models.Model):
     recipe = models.ForeignKey(
         Recipe,
@@ -166,14 +166,14 @@ class RecipeIngredient(models.Model):
         return self.ingredient.name[:50]
 
 
-class Favorite(RecipeLists):
-    class Meta:
+class Favorite(UserRecipeRelation):
+    class Meta(UserRecipeRelation.Meta):
         verbose_name = 'Избранное'
         verbose_name_plural = 'Избранные'
 
 
-class ShoppingCart(RecipeLists):
-    class Meta:
+class ShoppingCart(UserRecipeRelation):
+    class Meta(UserRecipeRelation.Meta):
         verbose_name = 'Список покупок'
         verbose_name_plural = 'Списки покупок'
 
@@ -188,7 +188,7 @@ class Subscription(models.Model):
     author = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
-        related_name='subscribers',
+        related_name='author_subscriptions',
         verbose_name='Автор'
     )
 

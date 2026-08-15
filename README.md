@@ -1,4 +1,4 @@
-Адрес: https://foodgram.viewdns.net
+[Адрес проекта|https://foodgram.viewdns.net]
 
 # Описание проекта:
 
@@ -21,9 +21,7 @@ Foodgram – платформа для обмена рецептами. Для �
 
 ```
 git clone https://github.com/mappichi/foodgram.git
-```
 
-```
 cd foodgram
 ```
 
@@ -37,16 +35,6 @@ cd foodgram
 – POSTGRES_DB=foodgram_db
 – DB_HOST=db
 – DB_PORT=5432
-
-Обновить образы, создать и запустить docker-контейнеры:
-
-```
-docker compose pull
-```
-
-```
-docker compose up -d --build
-```
 
 Выполнить миграции:
 
@@ -82,12 +70,6 @@ docker compose exec backend python manage.py createsuperuser
 
 ```
 docker compose up -d
-```
-
-Остановить docker контейнеры:
-
-```
-docker compose down
 ```
 
 ## Локальное развёртывание без участия Docker:
@@ -160,7 +142,7 @@ python manage.py load_tags
 python manage.py createsuperuser
 ```
 
-После запуска проект будет доступен по адресу: http://127.0.0.1:8000/
+После запуска проект будет доступен по адресу: [Адрес проекта|http://127.0.0.1:8000/]
 
 ## Доступы:
 
@@ -172,4 +154,4 @@ python manage.py createsuperuser
 
 ### Автор
 
-Анна Балашкина. Github: github.com/mappichi. Почта: mappichi@yandex.ru
+Анна Балашкина. [Github|github.com/mappichi]. Почта: mappichi@yandex.ru

@@ -1,8 +1,8 @@
 from django.urls import path
 
-from recipes.views import ShortLinkView
+from recipes.views import get_short_link
 
 
 urlpatterns = [
-    path('s/<str:short_id>/', ShortLinkView.as_view(), name='short-link'),
+    path('s/<int:recipe_id>/', get_short_link, name='short-link'),
 ]

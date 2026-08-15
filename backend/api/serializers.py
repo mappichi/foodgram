@@ -1,7 +1,7 @@
 import base64
 
 from django.core.files.base import ContentFile
-from djoser.serializers import UserSerializer
+from djoser.serializers import UserSerializer as DjoserUserSerializer
 from rest_framework import serializers
 
 from recipes.models import (Favorite, Ingredient, MIN_AMOUNT, MIN_COOKING_TIME,
@@ -30,11 +30,11 @@ class Base64ImageField(serializers.ImageField):
         return super().to_internal_value(data)
 
 
-class UserSerializer(UserSerializer):
+class UserSerializer(DjoserUserSerializer):
     is_subscribed = serializers.SerializerMethodField()
 
-    class Meta(UserSerializer.Meta):
-        fields = [*UserSerializer.Meta.fields, 'is_subscribed']
+    class Meta(DjoserUserSerializer.Meta):
+        fields = [*DjoserUserSerializer.Meta.fields, 'is_subscribed', 'avatar']
 
     def get_is_subscribed(self, user):
         request = self.context.get('request')
@@ -94,7 +94,7 @@ class RecipeIngredientSerializer(serializers.ModelSerializer):
     class Meta:
         model = RecipeIngredient
         fields = ('id', 'name', 'measurement_unit', 'amount')
-        read_only_fields = ('id', 'name', 'measurement_unit', 'amount')
+        read_only_fields = fields
 
 
 class RecipeIngredientWriteSerializer(serializers.Serializer):
@@ -118,10 +118,7 @@ class RecipeGetSerializer(serializers.ModelSerializer):
             'id', 'name', 'text', 'image', 'cooking_time', 'tags',
             'ingredients', 'author', 'is_favorited', 'is_in_shopping_cart'
         )
-        read_only_fields = (
-            'id', 'name', 'text', 'image', 'cooking_time', 'tags',
-            'ingredients', 'author', 'is_favorited', 'is_in_shopping_cart'
-        )
+        read_only_fields = fields
 
     def recipe_in_lists(self, recipe, model):
         request = self.context.get('request')
@@ -176,10 +173,7 @@ class RecipeWriteSerializer(serializers.ModelSerializer):
             if item_ids.count(item_id) > 1
         }
         if duplicates:
-            raise serializers.ValidationError(
-                f'Дублируются {duplicates}\n'
-                'Пожалуйста, избавьтесь от повторов в поле!'
-            )
+            raise serializers.ValidationError(f'Дублируются {duplicates}')
         return items
 
     def validate_ingredients(self, ingredients):
@@ -189,14 +183,14 @@ class RecipeWriteSerializer(serializers.ModelSerializer):
         return self.validate_duplicates(tags)
 
     def create_recipes_ingredients(self, recipe, ingredients):
-        RecipeIngredient.objects.bulk_create([
+        RecipeIngredient.objects.bulk_create(
             RecipeIngredient(
                 recipe=recipe,
                 ingredient=ingredient['id'],
                 amount=ingredient['amount']
             )
             for ingredient in ingredients
-        ])
+        )
 
     def create(self, validated_data):
         ingredients = validated_data.pop('ingredients')
@@ -225,4 +219,4 @@ class RecipeShortSerializer(serializers.ModelSerializer):
     class Meta:
         model = Recipe
         fields = ('id', 'name', 'image', 'cooking_time')
-        read_only_fields = ('id', 'name', 'image', 'cooking_time')
+        read_only_fields = fields

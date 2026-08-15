@@ -2,8 +2,7 @@ from datetime import date
 
 
 def create_shopping_cart(ingredients):
-    return '\n'.join(
-        [
+    return '\n'.join([
             'Список покупок',
             f'Дата составления списка: {date.today():%d.%m.%Y}',
             '',
@@ -17,5 +16,4 @@ def create_shopping_cart(ingredients):
                 )
                 for number, ingredient in enumerate(ingredients, start=1)
             ]
-        ]
-    )
+        ])

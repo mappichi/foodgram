@@ -6,24 +6,34 @@ from recipes.models import (Favorite, Ingredient, Recipe, RecipeIngredient,
                             ShoppingCart, Subscription, Tag, User)
 
 
+class CountRelatedMixin:
+
+    def get_related_count(self, model_obj, related_name):
+        return getattr(model_obj, related_name).count()
+
+
 @admin.register(User)
-class UserAdmin(UserAdmin):
-    list_display = ['id', 'first_name', 'last_name', 'username', 'email',
+class UserAdmin(UserAdmin, CountRelatedMixin):
+    list_display = ['id', 'full_name', 'username', 'email',
                     'avatar', 'recipes_count', 'subscribers_count',
                     'subscriptions_count']
     search_fields = ['username', 'email']
 
-    @admin.display(description='Количество рецептов')
+    @admin.display(description='Рецепты')
     def recipes_count(self, user):
-        return user.recipes.count()
+        return self.get_related_count(user, 'recipes')
 
     @admin.display(description='Количество подписчиков')
     def subscribers_count(self, user):
-        return user.subscribers.count()
+        return self.get_related_count(user, 'author_subscriptions')
 
-    @admin.display(description='Количество подписок')
+    @admin.display(description='Подписки')
     def subscriptions_count(self, user):
-        return user.subscriptions.count()
+        return self.get_related_count(user, 'subscriptions')
+
+    @admin.display(description='ФИО')
+    def full_name(self, user):
+        return f'{user.last_name} {user.first_name}'
 
     def avatar(self, user):
         if user.avatar is None:
@@ -34,18 +44,18 @@ class UserAdmin(UserAdmin):
 
 
 @admin.register(Ingredient)
-class IngredientAdmin(admin.ModelAdmin):
+class IngredientAdmin(admin.ModelAdmin, CountRelatedMixin):
     list_display = ['id', 'name', 'measurement_unit', 'recipes_count']
     search_fields = ['name', 'measurement_unit']
     list_filter = ['measurement_unit']
 
-    @admin.display(description='Количество рецептов')
+    @admin.display(description='Рецепты')
     def recipes_count(self, ingredient):
-        return ingredient.recipes_ingredients.count()
+        return self.get_related_count(ingredient, 'recipes_ingredients')
 
 
 @admin.register(Recipe)
-class RecipeAdmin(admin.ModelAdmin):
+class RecipeAdmin(admin.ModelAdmin, CountRelatedMixin):
     list_display = [
         'id', 'name', 'cooking_time', 'author', 'favorites_count',
         'display_ingredients', 'display_tags', 'image'
@@ -55,11 +65,11 @@ class RecipeAdmin(admin.ModelAdmin):
                      'recipes_ingredients__ingredient__name']
     list_filter = ['tags', 'author']
 
-    @admin.display(description='Количество добавлений в избранное')
+    @admin.display(description='Избранное')
     def favorites_count(self, recipe):
-        return recipe.favorite_set.count()
+        return self.get_related_count(recipe, 'favorite_set')
 
-    @admin.display(description='Продукты в рецепте')
+    @admin.display(description='Продукты')
     def display_ingredients(self, recipe):
         ingredients = recipe.recipes_ingredients.all()
         return mark_safe(
@@ -70,9 +80,9 @@ class RecipeAdmin(admin.ModelAdmin):
             )
         )
 
-    @admin.display(description='Тэги рецепта')
+    @admin.display(description='Тэги')
     def display_tags(self, recipe):
-        return ', '.join(tag.name for tag in recipe.tags.all())
+        return '\n'.join(tag.name for tag in recipe.tags.all())
 
     def image(self, recipe):
         return mark_safe(
@@ -81,9 +91,13 @@ class RecipeAdmin(admin.ModelAdmin):
 
 
 @admin.register(Tag)
-class TagAdmin(admin.ModelAdmin):
-    list_display = ['id', 'name', 'slug']
+class TagAdmin(admin.ModelAdmin, CountRelatedMixin):
+    list_display = ['id', 'name', 'slug', 'recipes_count']
     search_fields = ['name', 'slug']
+
+    @admin.display(description='Рецепты')
+    def recipes_count(self, tag):
+        return self.get_related_count(tag, 'recipes')
 
 
 @admin.register(RecipeIngredient)
@@ -93,15 +107,8 @@ class RecipeIngredientAdmin(admin.ModelAdmin):
     search_fields = ['recipe__name', 'ingredient__name']
 
 
-@admin.register(Favorite)
-class FavoriteAdmin(admin.ModelAdmin):
-    list_display = ['id', 'recipe', 'user']
-    list_select_related = ['recipe', 'user']
-    search_fields = ['recipe__name', 'user__username']
-
-
-@admin.register(ShoppingCart)
-class ShoppingCartAdmin(admin.ModelAdmin):
+@admin.register(Favorite, ShoppingCart)
+class FavoriteAndShoppingCartAdmin(admin.ModelAdmin):
     list_display = ['id', 'recipe', 'user']
     list_select_related = ['recipe', 'user']
     search_fields = ['recipe__name', 'user__username']
