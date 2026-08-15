@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.core.files.base import ContentFile
 from django.db.models import Sum
 from django.http import Http404, FileResponse
 from django.shortcuts import get_object_or_404
@@ -219,7 +220,7 @@ class RecipeViewSet(viewsets.ModelViewSet):
         ingredients = self.get_ingredients_from_shopping_cart()
         shopping_cart = create_shopping_cart(ingredients)
         return FileResponse(
-            shopping_cart.encode(),
+            ContentFile(shopping_cart.encode()),
             as_attachment=True,
             filename='shopping_cart.txt',
             content_type='text/plain'
