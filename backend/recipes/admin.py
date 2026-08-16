@@ -64,7 +64,7 @@ class RecipeAdmin(admin.ModelAdmin):
 
     @admin.display(description='Избранное')
     def favorites_count(self, recipe):
-        return self.get_related_count(recipe, 'favorites')
+        return recipe.favorites.count()
 
     @admin.display(description='Продукты')
     def display_ingredients(self, recipe):
