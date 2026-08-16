@@ -48,7 +48,7 @@ class IngredientAdmin(admin.ModelAdmin):
 
     @admin.display(description='Рецепты')
     def recipes_count(self, ingredient):
-        return self.get_related_count(ingredient, 'recipes_ingredients')
+        return ingredient.recipes_ingredients.count()
 
 
 @admin.register(Recipe)
