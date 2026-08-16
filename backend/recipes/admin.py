@@ -6,30 +6,27 @@ from recipes.models import (Favorite, Ingredient, Recipe, RecipeIngredient,
                             ShoppingCart, Subscription, Tag, User)
 
 
-class CountRelatedMixin:
+class BaseRecipesCountAdmin(admin.ModelAdmin):
 
-    def get_related_count(self, model_obj, related_name):
-        return getattr(model_obj, related_name).count()
+    @admin.display(description='Рецепты')
+    def recipes_count(self, model):
+        return model.recipes.count()
 
 
 @admin.register(User)
-class UserAdmin(UserAdmin, CountRelatedMixin):
+class UserAdmin(UserAdmin, BaseRecipesCountAdmin):
     list_display = ['id', 'full_name', 'username', 'email',
                     'avatar', 'recipes_count', 'subscribers_count',
                     'subscriptions_count']
     search_fields = ['username', 'email']
 
-    @admin.display(description='Рецепты')
-    def recipes_count(self, user):
-        return self.get_related_count(user, 'recipes')
-
-    @admin.display(description='Количество подписчиков')
+    @admin.display(description='Подписчики')
     def subscribers_count(self, user):
-        return self.get_related_count(user, 'author_subscriptions')
+        return user.author_subscriptions.count()
 
     @admin.display(description='Подписки')
     def subscriptions_count(self, user):
-        return self.get_related_count(user, 'subscriptions')
+        return user.subscriptions.count()
 
     @admin.display(description='ФИО')
     def full_name(self, user):
@@ -44,7 +41,7 @@ class UserAdmin(UserAdmin, CountRelatedMixin):
 
 
 @admin.register(Ingredient)
-class IngredientAdmin(admin.ModelAdmin, CountRelatedMixin):
+class IngredientAdmin(admin.ModelAdmin):
     list_display = ['id', 'name', 'measurement_unit', 'recipes_count']
     search_fields = ['name', 'measurement_unit']
     list_filter = ['measurement_unit']
@@ -55,7 +52,7 @@ class IngredientAdmin(admin.ModelAdmin, CountRelatedMixin):
 
 
 @admin.register(Recipe)
-class RecipeAdmin(admin.ModelAdmin, CountRelatedMixin):
+class RecipeAdmin(admin.ModelAdmin):
     list_display = [
         'id', 'name', 'cooking_time', 'author', 'favorites_count',
         'display_ingredients', 'display_tags', 'image'
@@ -67,7 +64,7 @@ class RecipeAdmin(admin.ModelAdmin, CountRelatedMixin):
 
     @admin.display(description='Избранное')
     def favorites_count(self, recipe):
-        return self.get_related_count(recipe, 'favorite_set')
+        return self.get_related_count(recipe, 'favorites')
 
     @admin.display(description='Продукты')
     def display_ingredients(self, recipe):
@@ -82,7 +79,9 @@ class RecipeAdmin(admin.ModelAdmin, CountRelatedMixin):
 
     @admin.display(description='Тэги')
     def display_tags(self, recipe):
-        return '\n'.join(tag.name for tag in recipe.tags.all())
+        return mark_safe(
+            '<br>'.join(tag.name for tag in recipe.tags.all())
+        )
 
     def image(self, recipe):
         return mark_safe(
@@ -91,13 +90,9 @@ class RecipeAdmin(admin.ModelAdmin, CountRelatedMixin):
 
 
 @admin.register(Tag)
-class TagAdmin(admin.ModelAdmin, CountRelatedMixin):
+class TagAdmin(BaseRecipesCountAdmin):
     list_display = ['id', 'name', 'slug', 'recipes_count']
     search_fields = ['name', 'slug']
-
-    @admin.display(description='Рецепты')
-    def recipes_count(self, tag):
-        return self.get_related_count(tag, 'recipes')
 
 
 @admin.register(RecipeIngredient)

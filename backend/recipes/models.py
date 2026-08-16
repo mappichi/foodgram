@@ -113,11 +113,13 @@ class UserRecipeRelation(models.Model):
     recipe = models.ForeignKey(
         Recipe,
         on_delete=models.CASCADE,
+        related_name='%(class)s',
         verbose_name='Рецепт'
     )
     user = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
+        related_name='%(class)s',
         verbose_name='Пользователь'
     )
 

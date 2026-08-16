@@ -1,4 +1,6 @@
-[Адрес проекта|https://foodgram.viewdns.net]
+[![Main Foodgram Workflow](https://github.com/mappichi/foodgram/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/mappichi/foodgram/actions/workflows/main.yml)
+
+[Адрес проекта](https://foodgram.viewdns.net)
 
 # Описание проекта:
 
@@ -142,16 +144,16 @@ python manage.py load_tags
 python manage.py createsuperuser
 ```
 
-После запуска проект будет доступен по адресу: [Адрес проекта|http://127.0.0.1:8000/]
+После запуска проект будет доступен по адресу: [Адрес проекта](http://127.0.0.1:8000/)
 
 ## Доступы:
 
-[Главная страница|https://<доменное-имя-сайта>/]
+[Главная страница](https://<доменное-имя-сайта>/)
 
-[Админка|https://<доменное-имя-сайта>/admin/]
+[Админка](https://<доменное-имя-сайта>/admin/)
 
-[API|https://<доменное-имя-сайта>/api/]
+[API](https://<доменное-имя-сайта>/api/)
 
 ### Автор
 
-Анна Балашкина. [Github|github.com/mappichi]. Почта: mappichi@yandex.ru
+Анна Балашкина. [Github](github.com/mappichi). Почта: mappichi@yandex.ru

@@ -39,7 +39,7 @@ class RecipeFilter(FilterSet):
         if not value or not self.request.user.is_authenticated:
             return recipes
         filters = {
-            'is_favorited': 'favorite_set__user',
-            'is_in_shopping_cart': 'shoppingcart_set__user'
+            'is_favorited': 'favorites__user',
+            'is_in_shopping_cart': 'shoppingcarts__user'
         }
         return recipes.filter(**{filters[name]: self.request.user})

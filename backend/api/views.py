@@ -127,7 +127,8 @@ class RecipeViewSet(viewsets.ModelViewSet):
             recipe, context=self.get_serializer_context()
         ).data
 
-    def add_to_lists(self, recipe, model):
+    def add_to_lists(self, model):
+        recipe = self.get_object()
         _, created = model.objects.get_or_create(
             user=self.request.user,
             recipe=recipe
@@ -170,7 +171,7 @@ class RecipeViewSet(viewsets.ModelViewSet):
     )
     def get_link(self, request, pk=None):
         if not Recipe.objects.filter(id=pk).exists():
-            raise Http404
+            raise Http404('Рецепта с {pk} id не существует.')
         short_link = request.build_absolute_uri(
             reverse('short-link', args=[pk])
         )
@@ -187,11 +188,7 @@ class RecipeViewSet(viewsets.ModelViewSet):
             return self.remove_from_lists(
                 model=Favorite
             )
-        recipe = self.get_object()
-        return self.add_to_lists(
-            recipe=recipe,
-            model=Favorite
-        )
+        return self.add_to_lists(model=Favorite)
 
     @action(
         detail=True,
@@ -204,11 +201,7 @@ class RecipeViewSet(viewsets.ModelViewSet):
             return self.remove_from_lists(
                 model=ShoppingCart
             )
-        recipe = self.get_object()
-        return self.add_to_lists(
-            recipe=recipe,
-            model=ShoppingCart
-        )
+        return self.add_to_lists(model=ShoppingCart)
 
     @action(
         detail=False,
