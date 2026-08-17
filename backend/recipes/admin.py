@@ -6,7 +6,8 @@ from recipes.models import (Favorite, Ingredient, Recipe, RecipeIngredient,
                             ShoppingCart, Subscription, Tag, User)
 
 
-class BaseRecipesCountAdmin(admin.ModelAdmin):
+class BaseRecipesCountAdmin:
+    list_display = ['recipes_count']
 
     @admin.display(description='Рецепты')
     def recipes_count(self, model):
@@ -14,9 +15,9 @@ class BaseRecipesCountAdmin(admin.ModelAdmin):
 
 
 @admin.register(User)
-class UserAdmin(UserAdmin, BaseRecipesCountAdmin):
-    list_display = ['id', 'full_name', 'username', 'email',
-                    'avatar', 'recipes_count', 'subscribers_count',
+class UserAdmin(BaseRecipesCountAdmin, UserAdmin):
+    list_display = [*BaseRecipesCountAdmin.list_display, 'id', 'full_name',
+                    'username', 'email', 'avatar', 'subscribers_count',
                     'subscriptions_count']
     search_fields = ['username', 'email']
 
@@ -41,8 +42,9 @@ class UserAdmin(UserAdmin, BaseRecipesCountAdmin):
 
 
 @admin.register(Ingredient)
-class IngredientAdmin(admin.ModelAdmin):
-    list_display = ['id', 'name', 'measurement_unit', 'recipes_count']
+class IngredientAdmin(BaseRecipesCountAdmin, admin.ModelAdmin):
+    list_display = [*BaseRecipesCountAdmin.list_display,
+                    'id', 'name', 'measurement_unit']
     search_fields = ['name', 'measurement_unit']
     list_filter = ['measurement_unit']
 
@@ -64,7 +66,7 @@ class RecipeAdmin(admin.ModelAdmin):
 
     @admin.display(description='Избранное')
     def favorites_count(self, recipe):
-        return recipe.favorite.count()
+        return recipe.favorites.count()
 
     @admin.display(description='Продукты')
     def display_ingredients(self, recipe):
@@ -90,8 +92,8 @@ class RecipeAdmin(admin.ModelAdmin):
 
 
 @admin.register(Tag)
-class TagAdmin(BaseRecipesCountAdmin):
-    list_display = ['id', 'name', 'slug', 'recipes_count']
+class TagAdmin(BaseRecipesCountAdmin, admin.ModelAdmin):
+    list_display = [*BaseRecipesCountAdmin.list_display, 'id', 'name', 'slug']
     search_fields = ['name', 'slug']
 
 

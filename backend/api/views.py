@@ -153,7 +153,7 @@ class RecipeViewSet(viewsets.ModelViewSet):
 
     def get_ingredients_from_shopping_cart(self):
         return (RecipeIngredient.objects.filter(
-            recipe__shoppingcart__user=self.request.user
+            recipe__shoppingcarts__user=self.request.user
         ).values(
             'ingredient__name', 'ingredient__measurement_unit'
         ).annotate(

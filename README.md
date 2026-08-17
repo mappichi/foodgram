@@ -156,4 +156,4 @@ python manage.py createsuperuser
 
 ### Автор
 
-Анна Балашкина. [Github](github.com/mappichi). Почта: mappichi@yandex.ru
+Анна Балашкина. [Github](github.com/mappichi). [Почта](mappichi@yandex.ru)
