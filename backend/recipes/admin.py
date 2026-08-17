@@ -1,5 +1,5 @@
 from django.contrib import admin
-from django.contrib.auth.admin import UserAdmin
+from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
 from django.utils.safestring import mark_safe
 
 from recipes.models import (Favorite, Ingredient, Recipe, RecipeIngredient,
@@ -15,11 +15,13 @@ class BaseRecipesCountAdmin:
 
 
 @admin.register(User)
-class UserAdmin(BaseRecipesCountAdmin, UserAdmin):
+class UserAdmin(BaseRecipesCountAdmin, DjangoUserAdmin):
     list_display = [*BaseRecipesCountAdmin.list_display, 'id', 'full_name',
-                    'username', 'email', 'avatar', 'subscribers_count',
+                    'username', 'email', 'display_avatar', 'subscribers_count',
                     'subscriptions_count']
     search_fields = ['username', 'email']
+    fieldsets = [*DjangoUserAdmin.fieldsets,
+                 ('Аватар', {'fields': ('avatar',)})]
 
     @admin.display(description='Подписчики')
     def subscribers_count(self, user):
@@ -33,11 +35,12 @@ class UserAdmin(BaseRecipesCountAdmin, UserAdmin):
     def full_name(self, user):
         return f'{user.last_name} {user.first_name}'
 
-    def avatar(self, user):
+    @admin.display(description='Аватар')
+    def display_avatar(self, user):
         if user.avatar is None:
             return '–'
         return mark_safe(
-            f'<img src="{user.image.url}" width="150" heigth="150"'
+            f'<img src="{user.avatar.url}" width="150" height="150">'
         )
 
 
@@ -53,11 +56,17 @@ class IngredientAdmin(BaseRecipesCountAdmin, admin.ModelAdmin):
         return ingredient.recipes_ingredients.count()
 
 
+class RecipeIngredientInline(admin.TabularInline):
+    model = RecipeIngredient
+    extra = 1
+
+
 @admin.register(Recipe)
 class RecipeAdmin(admin.ModelAdmin):
+    inlines = [RecipeIngredientInline]
     list_display = [
         'id', 'name', 'cooking_time', 'author', 'favorites_count',
-        'display_ingredients', 'display_tags', 'image'
+        'display_ingredients', 'display_tags', 'display_image'
     ]
     list_select_related = ['author']
     search_fields = ['name', 'author__username', 'tags__name',
@@ -85,9 +94,10 @@ class RecipeAdmin(admin.ModelAdmin):
             '<br>'.join(tag.name for tag in recipe.tags.all())
         )
 
-    def image(self, recipe):
+    @admin.display(description='Изображение')
+    def display_image(self, recipe):
         return mark_safe(
-            f'<img src="{recipe.image.url}" width="150" height="150"'
+            f'<img src="{recipe.image.url}" width="150" height="150">'
         )
 
 

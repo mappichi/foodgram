@@ -79,14 +79,14 @@ class Recipe(models.Model):
     )
     pub_date = models.DateTimeField('Дата публикации', auto_now_add=True)
     cooking_time = models.PositiveSmallIntegerField(
-        'Время приготовления',
+        'Время (мин)',
         validators=[MinValueValidator(MIN_COOKING_TIME)]
     )
     author = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
         related_name='recipes',
-        verbose_name='Автор рецепта'
+        verbose_name='Автор'
     )
     tags = models.ManyToManyField(
         Tag,
