@@ -10,12 +10,16 @@ from recipes.models import (Favorite, Ingredient, MIN_AMOUNT, MIN_COOKING_TIME,
 
 
 class IngredientSerializer(serializers.ModelSerializer):
+    pagination_class = None
+
     class Meta:
         model = Ingredient
         fields = ('id', 'name', 'measurement_unit')
 
 
 class TagSerializer(serializers.ModelSerializer):
+    pagination_class = None
+
     class Meta:
         model = Tag
         fields = ('id', 'name', 'slug')
