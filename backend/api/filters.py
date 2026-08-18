@@ -20,9 +20,14 @@ class IngredientFilter(FilterSet):
 
 class RecipeFilter(FilterSet):
     tags = ModelMultipleChoiceFilter(
-        field_name='tags__slug',
-        to_field_name='slug',
+        field_name='tags__name',
+        to_field_name='name',
         queryset=Tag.objects.all()
+    )
+    ingedients = ModelMultipleChoiceFilter(
+        field_name='recipes_ingredients__ingredient__name',
+        to_field_name='name',
+        queryset=Ingredient.objects.all()
     )
     author = ModelChoiceFilter(
         field_name='author',
