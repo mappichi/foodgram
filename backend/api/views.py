@@ -73,8 +73,9 @@ class UserViewSet(DjoserUserViewSet):
         users = User.objects.filter(
             author_subscriptions__user=request.user
         )
+        page = self.paginate_queryset(users)
         serializer = SubscriptionUserSerializer(
-            users,
+            page,
             many=True,
             context=self.get_serializer_context()
         )
