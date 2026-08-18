@@ -37,7 +37,7 @@ class UserAdmin(BaseRecipesCountAdmin, DjangoUserAdmin):
 
     @admin.display(description='Аватар')
     def display_avatar(self, user):
-        if user.avatar is None:
+        if not user.avatar:
             return '–'
         return mark_safe(
             f'<img src="{user.avatar.url}" width="150" height="150">'
