@@ -10,7 +10,6 @@ from recipes.models import (Favorite, Ingredient, MIN_AMOUNT, MIN_COOKING_TIME,
 
 
 class IngredientSerializer(serializers.ModelSerializer):
-    pagination_class = None
 
     class Meta:
         model = Ingredient
@@ -18,7 +17,6 @@ class IngredientSerializer(serializers.ModelSerializer):
 
 
 class TagSerializer(serializers.ModelSerializer):
-    pagination_class = None
 
     class Meta:
         model = Tag

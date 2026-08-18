@@ -1,6 +1,6 @@
 from django.contrib.auth import get_user_model
-from django_filters import (BooleanFilter, CharFilter, FilterSet,
-                            ModelChoiceFilter, ModelMultipleChoiceFilter)
+from django_filters import (CharFilter, FilterSet, ModelChoiceFilter,
+                            ModelMultipleChoiceFilter, NumberFilter)
 
 from recipes.models import Ingredient, Recipe, Tag
 
@@ -28,15 +28,15 @@ class RecipeFilter(FilterSet):
         field_name='author',
         queryset=User.objects.all()
     )
-    is_favorited = BooleanFilter(method='filter_user_recipes')
-    is_in_shopping_cart = BooleanFilter(method='filter_user_recipes')
+    is_favorited = NumberFilter(method='filter_user_recipes')
+    is_in_shopping_cart = NumberFilter(method='filter_user_recipes')
 
     class Meta:
         model = Recipe
         fields = ['tags', 'author', 'is_favorited', 'is_in_shopping_cart']
 
     def filter_user_recipes(self, recipes, name, value):
-        if not value or not self.request.user.is_authenticated:
+        if value != 1 or not self.request.user.is_authenticated:
             return recipes
         filters = {
             'is_favorited': 'favorites__user',
