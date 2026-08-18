@@ -6,7 +6,7 @@ from recipes.models import (Favorite, Ingredient, Recipe, RecipeIngredient,
                             ShoppingCart, Subscription, Tag, User)
 
 
-class BaseRecipesCountAdmin:
+class RecipesCountMixin:
     list_display = ['recipes_count']
 
     @admin.display(description='Рецепты')
@@ -15,13 +15,16 @@ class BaseRecipesCountAdmin:
 
 
 @admin.register(User)
-class UserAdmin(BaseRecipesCountAdmin, DjangoUserAdmin):
-    list_display = [*BaseRecipesCountAdmin.list_display, 'id', 'full_name',
-                    'username', 'email', 'display_avatar', 'subscribers_count',
-                    'subscriptions_count']
+class UserAdmin(RecipesCountMixin, DjangoUserAdmin):
+    list_display = ['id', 'full_name', 'username', 'email', 'display_avatar',
+                    'subscribers_count', 'subscriptions_count',
+                    *RecipesCountMixin.list_display]
     search_fields = ['username', 'email']
-    fieldsets = [*DjangoUserAdmin.fieldsets,
-                 ('Аватар', {'fields': ('avatar',)})]
+    fieldsets = [
+        *DjangoUserAdmin.fieldsets,
+        ('Аватар', {'fields': ('avatar', 'display_avatar')})
+    ],
+    readonly_fields = ['display_avatar']
 
     @admin.display(description='Подписчики')
     def subscribers_count(self, user):
@@ -40,14 +43,14 @@ class UserAdmin(BaseRecipesCountAdmin, DjangoUserAdmin):
         if not user.avatar:
             return '–'
         return mark_safe(
-            f'<img src="{user.avatar.url}" width="150" height="150">'
+            f'<img src="{user.avatar.url}" width="50" height="50">'
         )
 
 
 @admin.register(Ingredient)
-class IngredientAdmin(BaseRecipesCountAdmin, admin.ModelAdmin):
-    list_display = [*BaseRecipesCountAdmin.list_display,
-                    'id', 'name', 'measurement_unit']
+class IngredientAdmin(RecipesCountMixin, admin.ModelAdmin):
+    list_display = ['id', 'name', 'measurement_unit',
+                    *RecipesCountMixin.list_display]
     search_fields = ['name', 'measurement_unit']
     list_filter = ['measurement_unit']
 
@@ -72,6 +75,7 @@ class RecipeAdmin(admin.ModelAdmin):
     search_fields = ['name', 'author__username', 'tags__name',
                      'recipes_ingredients__ingredient__name']
     list_filter = ['tags', 'author']
+    readonly_fields = ['display_image']
 
     @admin.display(description='Избранное')
     def favorites_count(self, recipe):
@@ -83,7 +87,7 @@ class RecipeAdmin(admin.ModelAdmin):
         return mark_safe(
             '<br>'.join(
                 f'{ingredient.ingredient.name} – '
-                f'{ingredient.amount} {ingredient.ingredient.measurement_unit}'
+                f'{ingredient.amount}'
                 for ingredient in ingredients
             )
         )
@@ -97,13 +101,13 @@ class RecipeAdmin(admin.ModelAdmin):
     @admin.display(description='Изображение')
     def display_image(self, recipe):
         return mark_safe(
-            f'<img src="{recipe.image.url}" width="150" height="150">'
+            f'<img src="{recipe.image.url}" width="50" height="50">'
         )
 
 
 @admin.register(Tag)
-class TagAdmin(BaseRecipesCountAdmin, admin.ModelAdmin):
-    list_display = [*BaseRecipesCountAdmin.list_display, 'id', 'name', 'slug']
+class TagAdmin(RecipesCountMixin, admin.ModelAdmin):
+    list_display = ['id', 'name', 'slug', *RecipesCountMixin.list_display]
     search_fields = ['name', 'slug']
 
 
