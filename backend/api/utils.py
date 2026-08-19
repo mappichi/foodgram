@@ -47,6 +47,13 @@ def get_declension_measurement_unit(amount, unit):
     return forms[2]
 
 
+def get_ingredient_measurement_unit(ingredient):
+    return get_declension_measurement_unit(
+        ingredient['amount'],
+        ingredient['ingredient__measurement_unit']
+    )
+
+
 def create_shopping_cart(ingredients):
     return '\n'.join([
         'Список покупок',
@@ -58,10 +65,7 @@ def create_shopping_cart(ingredients):
                 f'{number}. '
                 f'{ingredient["ingredient__name"].capitalize()} – '
                 f'{ingredient["amount"]} '
-                f'{get_declension_measurement_unit(
-                    ingredient["amount"],
-                    ingredient["ingredient__measurement_unit"],
-                )}'
+                f'{get_ingredient_measurement_unit(ingredient)}'
             )
             for number, ingredient in enumerate(ingredients, start=1)
         ]
