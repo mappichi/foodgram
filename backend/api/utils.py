@@ -60,8 +60,7 @@ def create_shopping_cart(ingredients):
                 f'{ingredient["amount"]} '
                 f'{get_declension_measurement_unit(
                     ingredient["amount"],
-                    ingredient["ingredient__measurement_unit"]
-                )}'
+                    ingredient["ingredient__measurement_unit"])}'
             )
             for number, ingredient in enumerate(ingredients, start=1)
         ]
