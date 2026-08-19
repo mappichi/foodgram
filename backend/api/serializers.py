@@ -36,8 +36,7 @@ class UserSerializer(DjoserUserSerializer):
     is_subscribed = serializers.SerializerMethodField()
 
     class Meta(DjoserUserSerializer.Meta):
-        fields = [*DjoserUserSerializer.Meta.fields, 'is_subscribed', 'avatar',
-                  'first_name', 'last_name']
+        fields = [*DjoserUserSerializer.Meta.fields, 'is_subscribed', 'avatar']
 
     def get_is_subscribed(self, user):
         request = self.context.get('request')

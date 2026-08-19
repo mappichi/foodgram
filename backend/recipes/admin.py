@@ -20,11 +20,11 @@ class UserAdmin(RecipesCountMixin, DjangoUserAdmin):
                     'subscribers_count', 'subscriptions_count',
                     *RecipesCountMixin.list_display]
     search_fields = ['username', 'email']
+    readonly_fields = ['display_avatar']
     fieldsets = [
         *DjangoUserAdmin.fieldsets,
-        ('Аватар', {'fields': ('avatar', 'display_avatar')})
-    ],
-    readonly_fields = ['display_avatar']
+        ('Аватар', {'fields': ('display_avatar')})
+    ]
 
     @admin.display(description='Подписчики')
     def subscribers_count(self, user):
@@ -67,6 +67,7 @@ class RecipeIngredientInline(admin.TabularInline):
 @admin.register(Recipe)
 class RecipeAdmin(admin.ModelAdmin):
     inlines = [RecipeIngredientInline]
+    readonly_fields = ['display_image']
     list_display = [
         'id', 'name', 'cooking_time', 'author', 'favorites_count',
         'display_ingredients', 'display_tags', 'display_image'
@@ -75,7 +76,6 @@ class RecipeAdmin(admin.ModelAdmin):
     search_fields = ['name', 'author__username', 'tags__name',
                      'recipes_ingredients__ingredient__name']
     list_filter = ['tags', 'author']
-    readonly_fields = ['display_image']
 
     @admin.display(description='Избранное')
     def favorites_count(self, recipe):
