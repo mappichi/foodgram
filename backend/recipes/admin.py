@@ -23,7 +23,7 @@ class UserAdmin(RecipesCountMixin, DjangoUserAdmin):
     readonly_fields = ['display_avatar']
     fieldsets = [
         *DjangoUserAdmin.fieldsets,
-        ('Аватар', {'fields': ('display_avatar')})
+        ('Аватар', {'fields': ('avatar', 'display_avatar',)})
     ]
 
     @admin.display(description='Подписчики')
