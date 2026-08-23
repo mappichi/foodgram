@@ -37,7 +37,7 @@ def create_shopping_cart(ingredients):
                 name=ingredient['ingredient__name'].capitalize(),
                 amount=ingredient['amount'],
                 unit=ingredient['ingredient__measurement_unit']
-                )
+            )
             for number, ingredient in enumerate(ingredients, start=1)
         ]
     ])
