@@ -16,42 +16,13 @@ MONTHS = {
     12: 'декабря'
 }
 
-DECLENSION_MEASUREMENT_UNITS = {
-    'банка': ('банка', 'банки', 'банок'),
-    'батон': ('батон', 'батона', 'батонов'),
-    'веточка': ('веточка', 'веточки', 'веточек'),
-    'горсть': ('горсть', 'горсти', 'горстей'),
-    'капля': ('капля', 'капли', 'каплей'),
-    'кусок': ('кусок', 'куска', 'кусков'),
-    'стакан': ('стакан', 'стакана', 'стаканов'),
-    'щепотка': ('щепотка', 'щепотки', 'щепоток')
-}
-
 formatted_date = (
     f'{date.today().day} '
     f'{MONTHS[date.today().month]} '
     f'{date.today().year}'
 )
 
-
-def get_declension_measurement_unit(amount, unit):
-    forms = DECLENSION_MEASUREMENT_UNITS.get(unit)
-    if not forms:
-        return unit
-    if 11 <= amount % 100 <= 19:
-        return forms[2]
-    if amount % 10 == 1:
-        return forms[0]
-    elif 2 <= amount % 10 <= 4:
-        return forms[1]
-    return forms[2]
-
-
-def get_ingredient_measurement_unit(ingredient):
-    return get_declension_measurement_unit(
-        ingredient['amount'],
-        ingredient['ingredient__measurement_unit']
-    )
+shopping_cart_item = '{number}. {name} – {amount} {unit}'
 
 
 def create_shopping_cart(ingredients):
@@ -61,12 +32,12 @@ def create_shopping_cart(ingredients):
         '',
         'Продукты:',
         *[
-            (
-                f'{number}. '
-                f'{ingredient["ingredient__name"].capitalize()} – '
-                f'{ingredient["amount"]} '
-                f'{get_ingredient_measurement_unit(ingredient)}'
-            )
+            shopping_cart_item.format(
+                number=number,
+                name=ingredient['ingredient__name'].capitalize(),
+                amount=ingredient['amount'],
+                unit=ingredient['ingredient__measurement_unit']
+                )
             for number, ingredient in enumerate(ingredients, start=1)
         ]
     ])

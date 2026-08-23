@@ -5,8 +5,8 @@ djangorestframework-simplejwt==5.5.1
 djoser==2.3.1
 dotenv==0.9.9
 python-dotenv==1.2.2
+pymorphy3==2.0.6
 django-filter==24.3
-sqids==0.5.2
 django-cors-headers==4.6.0
 psycopg2-binary==2.9.11
 gunicorn==25.3.0
