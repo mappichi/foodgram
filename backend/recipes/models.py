@@ -67,7 +67,7 @@ class Ingredient(models.Model):
         ]
 
     def __str__(self):
-        return f'{self.name[:50]}'
+        return f'{self.name[:50]} – {self.measurement_unit}'
 
 
 class Recipe(models.Model):

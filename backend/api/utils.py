@@ -16,23 +16,22 @@ MONTHS = {
     12: 'декабря'
 }
 
-formatted_date = (
-    f'{date.today().day} '
-    f'{MONTHS[date.today().month]} '
-    f'{date.today().year}'
-)
-
-shopping_cart_item = '{number}. {name} – {amount} {unit}'
+SHOPPING_CART_ITEM = '{number}. {name} – кол-во: {amount}, ед.изм: {unit}'
 
 
 def create_shopping_cart(ingredients):
+    formatted_date = (
+        f'{date.today().day} '
+        f'{MONTHS[date.today().month]} '
+        f'{date.today().year}'
+    )
     return '\n'.join([
         'Список покупок',
         f'Дата составления списка: {formatted_date}',
         '',
         'Продукты:',
         *[
-            shopping_cart_item.format(
+            SHOPPING_CART_ITEM.format(
                 number=number,
                 name=ingredient['ingredient__name'].capitalize(),
                 amount=ingredient['amount'],
