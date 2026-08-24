@@ -87,7 +87,8 @@ class RecipeAdmin(admin.ModelAdmin):
         return mark_safe(
             '<br>'.join(
                 f'{ingredient.ingredient.name} – '
-                f'{ingredient.amount} {ingredient.ingredient.measurement_unit}'
+                f'кол-во: {ingredient.amount}, '
+                f'ед.изм: {ingredient.ingredient.measurement_unit}'
                 for ingredient in ingredients
             )
         )
